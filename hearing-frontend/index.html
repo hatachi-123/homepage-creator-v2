@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>かんたんサイト作成</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=7">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>あなたのサイト、AIが作ります</h1>
+      <p class="subtitle">かんたんな情報を入力するだけ。最短で翌日にはドラフトが届きます</p>
+      <!-- プログレスバー -->
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ===== スライドフォーム ===== -->
+      <div id="form-section">
+        <div class="slide-container">
+          <div class="slide-track" id="slide-track">
+
+            <!-- STEP 0: サイトタイプ -->
+            <div class="slide" data-step="type">
+              <div class="slide-question">何を作りますか？</div>
+              <div class="type-selector">
+                <button type="button" class="type-card" data-value="homepage">
+                  <div class="type-icon type-icon--hp"><i data-lucide="building-2"></i></div>
+                  <div class="type-label">お店・会社のサイト</div>
+                  <div class="type-desc">事業全体を紹介するホームページ</div>
+                </button>
+                <button type="button" class="type-card" data-value="lp">
+                  <div class="type-icon type-icon--lp"><i data-lucide="megaphone"></i></div>
+                  <div class="type-label">商品・サービスの紹介ページ</div>
+                  <div class="type-desc">1つの商品やサービスに特化したページ</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- ===== HP用スライド ===== -->
+            <div class="slide hp-slide hidden" data-step="hp-name">
+              <div class="slide-question">事業者名・屋号を教えてください</div>
+              <input type="text" id="businessName" placeholder="例：カフェ まるまる、山田税理士事務所" class="slide-input">
+            </div>
+
+            <div class="slide hp-slide hidden" data-step="hp-category">
+              <div class="slide-question">業種を教えてください</div>
+              <div class="chip-group" id="businessCategory-chips">
+                <button type="button" class="chip category-chip" data-category="飲食">飲食</button>
+                <button type="button" class="chip category-chip" data-category="美容・リラク">美容・リラク</button>
+                <button type="button" class="chip category-chip" data-category="医療・福祉">医療・福祉</button>
+                <button type="button" class="chip category-chip" data-category="士業・専門">士業・専門</button>
+                <button type="button" class="chip category-chip" data-category="暮らし・サービス">暮らし・サービス</button>
+                <button type="button" class="chip category-chip" data-category="教育">教育</button>
+                <button type="button" class="chip category-chip" data-category="その他">その他</button>
+              </div>
+              <div id="subcategory-area" class="subcategory-area hidden">
+                <div class="subcategory-label">詳しい業種を選んでください</div>
+                <div class="chip-group" id="subcategory-chips"></div>
+                <input type="text" id="businessTypeOther" class="conditional-input hidden"
+                  placeholder="業種を入力してください">
+              </div>
+            </div>
+
+            <div class="slide hp-slide hidden" data-step="hp-palette">
+              <div class="slide-question">サイトの雰囲気は？</div>
+              <p class="form-help">左右の矢印で切り替えて、お好みを選んでください</p>
+              <div class="mood-carousel" id="mood-carousel">
+                <button type="button" class="mood-arrow mood-arrow-left" id="mood-prev">‹</button>
+                <div class="mood-viewport">
+                  <div class="mood-track" id="mood-track"></div>
+                </div>
+                <button type="button" class="mood-arrow mood-arrow-right" id="mood-next">›</button>
+              </div>
+              <div class="mood-dots" id="mood-dots"></div>
+              <button type="button" class="mood-select-btn" id="mood-select-btn">この雰囲気にする</button>
+            </div>
+
+            <div class="slide hp-slide hidden" data-step="hp-appeal">
+              <div class="slide-question">アピールポイントはありますか？</div>
+              <p class="form-help">空欄でもAIがいい感じに作ります</p>
+              <textarea id="appealPoint" rows="5" placeholder="例：&#10;・地元食材にこだわった手作り料理&#10;・国家資格保有のスタッフが対応&#10;・開業15年、地域密着で信頼の実績"></textarea>
+            </div>
+
+            <!-- ===== LP用スライド ===== -->
+            <div class="slide lp-slide hidden" data-step="lp-product">
+              <div class="slide-question">商品・サービスについて教えてください</div>
+              <div class="form-group">
+                <label>商品・サービス名 <span class="required">*</span></label>
+                <input type="text" id="lpProductName" placeholder="例：肩こり改善コース、SNS集客セミナー">
+              </div>
+              <div class="form-group">
+                <label>販売者・会社名</label>
+                <input type="text" id="lpSellerName" placeholder="例：株式会社〇〇、山田太郎">
+              </div>
+            </div>
+
+            <div class="slide lp-slide hidden" data-step="lp-pain">
+              <div class="slide-question">こんな悩みを持つ人に届けたい</div>
+              <p class="form-help">お客様が抱えている悩みや困りごとを教えてください</p>
+              <textarea id="lpPainPoint" rows="4" placeholder="例：&#10;・肩こりや腰痛がひどくて毎日つらい&#10;・整体に通っても改善しない&#10;・デスクワークで体がガチガチ"></textarea>
+            </div>
+
+            <div class="slide lp-slide hidden" data-step="lp-feature">
+              <div class="slide-question">この商品・サービスの強みは？</div>
+              <p class="form-help">他にはない特徴や、お客様に選ばれる理由を教えてください</p>
+              <textarea id="lpFeature" rows="4" placeholder="例：&#10;・10分で効果を実感できる独自メソッド&#10;・累計1,000人以上が改善を実感&#10;・国家資格保有の施術者が担当"></textarea>
+            </div>
+
+            <div class="slide lp-slide hidden" data-step="lp-cta">
+              <div class="slide-question">価格とゴールを教えてください</div>
+              <div class="form-group">
+                <label>価格帯</label>
+                <input type="text" id="lpPrice" placeholder="例：9,800円、月額3,000円、無料体験あり">
+              </div>
+              <div class="form-group">
+                <label>このページのゴール <span class="required">*</span></label>
+                <p class="form-help">ページを見た人に何をしてほしいですか？</p>
+                <div class="chip-group" id="lpCta-chips">
+                  <button type="button" class="chip lp-cta-chip" data-value="購入">購入</button>
+                  <button type="button" class="chip lp-cta-chip" data-value="申込・予約">申込・予約</button>
+                  <button type="button" class="chip lp-cta-chip" data-value="お問い合わせ">お問い合わせ</button>
+                  <button type="button" class="chip lp-cta-chip" data-value="資料請求">資料請求</button>
+                  <button type="button" class="chip lp-cta-chip" data-value="LINE登録">LINE登録</button>
+                  <button type="button" class="chip lp-cta-chip" data-value="無料体験">無料体験</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide lp-slide hidden" data-step="lp-palette">
+              <div class="slide-question">ページの雰囲気は？</div>
+              <p class="form-help">左右の矢印で切り替えて、お好みを選んでください</p>
+              <div class="mood-carousel" id="mood-carousel-lp">
+                <button type="button" class="mood-arrow mood-arrow-left" id="mood-prev-lp">‹</button>
+                <div class="mood-viewport">
+                  <div class="mood-track" id="mood-track-lp"></div>
+                </div>
+                <button type="button" class="mood-arrow mood-arrow-right" id="mood-next-lp">›</button>
+              </div>
+              <div class="mood-dots" id="mood-dots-lp"></div>
+              <button type="button" class="mood-select-btn" id="mood-select-btn-lp">この雰囲気にする</button>
+            </div>
+
+            <!-- 確認画面（スライド内） -->
+            <div class="slide hidden" data-step="confirm">
+              <div class="slide-question">入力内容の確認</div>
+              <p class="form-help">以下の内容でよろしいですか？</p>
+              <div class="confirm-card" id="confirm-content"></div>
+            </div>
+
+            <!-- メール入力（スライド内） -->
+            <div class="slide hidden" data-step="email">
+              <div class="slide-question">完成したらお知らせします</div>
+              <p class="form-help">メールアドレスを入力して送信してください</p>
+              <div class="form-group">
+                <label for="email">メールアドレス <span class="required">*</span></label>
+                <input type="email" id="email" placeholder="例：info@example.com">
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      <!-- ナビゲーション（画面下部固定） -->
+      <div class="slide-nav" id="slide-nav">
+        <div class="nav-inner">
+          <button type="button" class="btn-back hidden" id="btn-back">← 戻る</button>
+          <div class="nav-spacer"></div>
+          <button type="button" class="btn-next" id="btn-next" disabled>次へ →</button>
+        </div>
+      </div>
+      </div>
+
+      <!-- 完了 -->
+      <div id="complete-section" class="hidden section-card complete-message">
+        <div class="slide-question" style="color:#27ae60;">ありがとうございます！</div>
+        <p>サイトの生成を開始しました。</p>
+        <p>完成次第、ご入力いただいたメールアドレスにお知らせいたします。</p>
+        <button type="button" id="restart-btn" class="btn-restart">最初に戻る</button>
+      </div>
+
+      <!-- ローディング -->
+      <div id="loading" class="hidden">
+        <div class="spinner"></div>
+        <p>AIが回答を分析しています...</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/main.js?v=6"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

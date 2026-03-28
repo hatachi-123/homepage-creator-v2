@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理画面 - Web制作ヒアリングシステム</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+
+    /* ヘッダー */
+    header { margin-bottom: 32px; }
+    header h1 { font-size: 1.4rem; color: #fff; margin-bottom: 4px; }
+    header p { color: #888; font-size: 0.85rem; }
+
+    /* ログイン画面 */
+    #login-section { max-width: 400px; margin: 80px auto; }
+    #login-section h2 { font-size: 1.2rem; color: #fff; margin-bottom: 16px; text-align: center; }
+    .login-card {
+      background: #16213e;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 32px;
+    }
+
+    /* タブ */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #333;
+    }
+    .tab {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab:hover { color: #ccc; }
+    .tab.active { color: #4a6cf7; border-bottom-color: #4a6cf7; }
+
+    /* カード */
+    .card {
+      background: #16213e;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    /* フォーム要素 */
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      color: #aaa;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #333;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #0f0f23;
+      color: #e0e0e0;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #4a6cf7;
+    }
+    textarea { resize: vertical; font-family: monospace; line-height: 1.6; }
+    .form-group { margin-bottom: 16px; }
+
+    /* ボタン */
+    .btn-primary {
+      display: inline-block;
+      padding: 10px 24px;
+      background: #4a6cf7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #3a5ce5; }
+    .btn-primary:disabled { background: #555; cursor: not-allowed; }
+    .btn-danger {
+      display: inline-block;
+      padding: 10px 24px;
+      background: #e63946;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #c5303c; }
+    .btn-secondary {
+      display: inline-block;
+      padding: 8px 16px;
+      background: transparent;
+      color: #4a6cf7;
+      border: 1px solid #4a6cf7;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: #4a6cf715; }
+
+    /* セッション一覧 */
+    .session-list { margin-top: 8px; }
+    .session-item {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid #2a2a4a;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .session-item:hover { background: #1e2a4a; }
+    .session-item:last-child { border-bottom: none; }
+    .session-name { font-weight: 600; font-size: 0.9rem; color: #fff; }
+    .session-meta { font-size: 0.8rem; color: #888; margin-top: 2px; }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .status-pending { background: #3d3200; color: #ffd166; }
+    .status-generating { background: #1a3a5c; color: #4a90d9; }
+    .status-completed { background: #1a3d1a; color: #34c759; }
+    .status-generating_site { background: #1a3a5c; color: #4a90d9; }
+    .status-deployed { background: #0d3d2d; color: #00d68f; }
+    .status-failed { background: #3d1a1a; color: #e63946; }
+    .status-review { background: #3d2a00; color: #ff9f43; }
+
+    /* セッション詳細 */
+    .session-detail {
+      margin-top: 16px;
+      padding: 20px;
+      background: #0f0f23;
+      border: 1px solid #333;
+      border-radius: 10px;
+    }
+    .session-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .session-detail-header label { margin: 0; }
+    .session-detail-actions { display: flex; gap: 8px; }
+    .prompt-preview {
+      background: #16213e;
+      border: 1px solid #2a2a4a;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: #ccc;
+      max-height: 70vh;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* メッセージ */
+    .message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .message-success { background: #1a3d1a; color: #34c759; border: 1px solid #2d5a2d; }
+    .message-error { background: #3d1a1a; color: #e63946; border: 1px solid #5a2d2d; }
+    .message-info { background: #1a2a3d; color: #4a90d9; border: 1px solid #2d3d5a; }
+
+    .hidden { display: none; }
+    .text-right { text-align: right; }
+    .mt-12 { margin-top: 12px; }
+    .mb-16 { margin-bottom: 16px; }
+
+    /* 空状態 */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    /* ログアウト */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .session-item { grid-template-columns: 1fr; gap: 6px; }
+      .session-detail-header { flex-direction: column; gap: 8px; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ===== ログイン ===== -->
+    <div id="login-section">
+      <h2>管理画面ログイン</h2>
+      <div class="login-card">
+        <div id="login-message"></div>
+        <div class="form-group">
+          <label for="password">パスワード</label>
+          <input type="password" id="password" placeholder="管理パスワードを入力">
+        </div>
+        <button class="btn-primary" id="login-btn" style="width:100%">ログイン</button>
+      </div>
+    </div>
+
+    <!-- ===== メイン画面 ===== -->
+    <div id="main-section" class="hidden">
+      <header>
+        <div class="header-row">
+          <div>
+            <h1>Web制作ヒアリング - 管理画面</h1>
+            <p>プロンプトの手動投入・セッション管理</p>
+          </div>
+          <button class="btn-danger" id="logout-btn">ログアウト</button>
+        </div>
+      </header>
+
+      <!-- タブ -->
+      <div class="tabs">
+        <button class="tab active" data-tab="generate">プロンプト投入</button>
+        <button class="tab" data-tab="sessions">セッション一覧</button>
+      </div>
+
+      <!-- プロンプト投入タブ -->
+      <div id="tab-generate">
+        <div id="generate-message"></div>
+        <div class="card">
+          <div class="form-group">
+            <label for="admin-prompt">サイト生成プロンプト</label>
+            <textarea id="admin-prompt" rows="20"
+              placeholder="ここにサイト生成用のプロンプトを貼り付けてください。&#10;メールで届いたプロンプトをコピー＆ペーストして、必要に応じて修正できます。"></textarea>
+          </div>
+          <div class="text-right">
+            <button class="btn-primary" id="generate-btn">サイト生成を実行</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- セッション一覧タブ -->
+      <div id="tab-sessions" class="hidden">
+        <div class="card">
+          <div class="header-row mb-16">
+            <label style="margin:0">最近のセッション</label>
+            <button class="btn-primary" id="refresh-btn" style="padding:6px 14px;font-size:0.8rem">更新</button>
+          </div>
+          <div id="sessions-list">
+            <div class="empty-state">読み込み中...</div>
+          </div>
+        </div>
+        <!-- セッション詳細（プロンプト表示エリア） -->
+        <div id="session-detail" class="hidden">
+          <div class="session-detail">
+            <div class="session-detail-header">
+              <label id="detail-title">プロンプト内容</label>
+              <div class="session-detail-actions">
+                <button class="btn-secondary" id="copy-prompt-btn">プロンプト投入にコピー</button>
+                <button class="btn-secondary" id="close-detail-btn">閉じる</button>
+              </div>
+            </div>
+            <div class="prompt-preview" id="prompt-content">（プロンプトなし）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------------------------------------------------
+    // 設定
+    // -----------------------------------------------------------------------
+    // ローカル開発時は 'http://localhost:8787' に変更する
+    // 本番デプロイ前に 'https://hearing-api.hab-tech.net' に戻すこと
+    const API_BASE = 'https://hearing-api-v2.hab-tech.net';
+    let adminPassword = '';
+    // セッションデータをキャッシュ（詳細表示用）
+    let sessionsCache = [];
+
+    // ステータスの日本語ラベル
+    const STATUS_LABELS = {
+      pending: 'ヒアリング中',
+      generating: 'プロンプト生成中',
+      completed: 'プロンプト完了',
+      generating_site: 'サイト生成中',
+      deployed: 'デプロイ完了',
+      failed: '生成失敗',
+    };
+
+    // -----------------------------------------------------------------------
+    // DOM要素
+    // -----------------------------------------------------------------------
+    const loginSection = document.getElementById('login-section');
+    const mainSection = document.getElementById('main-section');
+    const loginBtn = document.getElementById('login-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const passwordInput = document.getElementById('password');
+    const loginMessage = document.getElementById('login-message');
+    const generateMessage = document.getElementById('generate-message');
+    const generateBtn = document.getElementById('generate-btn');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const sessionsList = document.getElementById('sessions-list');
+    const sessionDetail = document.getElementById('session-detail');
+    const promptContent = document.getElementById('prompt-content');
+    const detailTitle = document.getElementById('detail-title');
+    const copyPromptBtn = document.getElementById('copy-prompt-btn');
+    const closeDetailBtn = document.getElementById('close-detail-btn');
+
+    // -----------------------------------------------------------------------
+    // 共通：APIリクエスト（認証ヘッダー付き）
+    // -----------------------------------------------------------------------
+    async function adminFetch(path, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'X-Admin-Password': adminPassword,
+        ...(options.headers || {}),
+      };
+      return fetch(`${API_BASE}${path}`, { ...options, headers });
+    }
+
+    // -----------------------------------------------------------------------
+    // メッセージ表示
+    // -----------------------------------------------------------------------
+    function showMessage(container, text, type) {
+      container.innerHTML = `<div class="message message-${type}">${text}</div>`;
+      setTimeout(() => { container.innerHTML = ''; }, 5000);
+    }
+
+    // -----------------------------------------------------------------------
+    // ログイン
+    // -----------------------------------------------------------------------
+    loginBtn.addEventListener('click', async () => {
+      const pw = passwordInput.value.trim();
+      if (!pw) return;
+
+      adminPassword = pw;
+
+      try {
+        // セッション一覧の取得で認証チェック
+        const res = await adminFetch('/api/admin/sessions');
+        if (res.ok) {
+          loginSection.classList.add('hidden');
+          mainSection.classList.remove('hidden');
+          loadSessions();
+        } else {
+          adminPassword = '';
+          showMessage(loginMessage, 'パスワードが正しくありません', 'error');
+        }
+      } catch {
+        showMessage(loginMessage, 'サーバーに接続できません', 'error');
+      }
+    });
+
+    // Enterキーでログイン
+    passwordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loginBtn.click();
+    });
+
+    // ログアウト
+    logoutBtn.addEventListener('click', () => {
+      adminPassword = '';
+      mainSection.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+      passwordInput.value = '';
+    });
+
+    // -----------------------------------------------------------------------
+    // タブ切り替え
+    // -----------------------------------------------------------------------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab').forEach((t) => {
+        t.classList.toggle('active', t.dataset.tab === tabName);
+      });
+      document.getElementById('tab-generate').classList.toggle('hidden', tabName !== 'generate');
+      document.getElementById('tab-sessions').classList.toggle('hidden', tabName !== 'sessions');
+      if (tabName === 'sessions') loadSessions();
+    }
+
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+    });
+
+    // -----------------------------------------------------------------------
+    // プロンプト投入 → サイト生成
+    // -----------------------------------------------------------------------
+    generateBtn.addEventListener('click', async () => {
+      const prompt = document.getElementById('admin-prompt').value.trim();
+
+      if (!prompt) {
+        showMessage(generateMessage, 'プロンプトを入力してください', 'error');
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = '生成中...';
+
+      try {
+        const res = await adminFetch('/api/admin/generate', {
+          method: 'POST',
+          body: JSON.stringify({ prompt }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || '生成に失敗しました');
+        }
+
+        showMessage(generateMessage, `セッション作成完了: ${data.sessionId}`, 'success');
+        // フォームクリア
+        document.getElementById('admin-prompt').value = '';
+      } catch (error) {
+        showMessage(generateMessage, error.message, 'error');
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'サイト生成を実行';
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // セッション一覧の読み込み
+    // -----------------------------------------------------------------------
+    async function loadSessions() {
+      try {
+        const res = await adminFetch('/api/admin/sessions');
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error);
+
+        if (!data.sessions || data.sessions.length === 0) {
+          sessionsList.innerHTML = '<div class="empty-state">セッションがありません</div>';
+          sessionsCache = [];
+          return;
+        }
+
+        // キャッシュ保存
+        sessionsCache = data.sessions;
+
+        sessionsList.innerHTML = '';
+        data.sessions.forEach((s) => {
+          const formData = s.form_data ? JSON.parse(s.form_data) : {};
+          const name = formData.businessName || '（手動投入）';
+          const type = formData.businessType || '';
+          const date = new Date(s.created_at).toLocaleString('ja-JP');
+          const statusClass = `status-${s.status}`;
+
+          const item = document.createElement('div');
+          item.className = 'session-item';
+          item.dataset.sessionId = s.id;
+          item.innerHTML = `
+            <div>
+              <div class="session-name">${escapeHtml(name)}${type ? ' / ' + escapeHtml(type) : ''}</div>
+              <div class="session-meta">${date} | ${s.id}</div>
+            </div>
+            <span class="status-badge ${statusClass}">${STATUS_LABELS[s.status] || s.status}</span>
+          `;
+          // クリックでプロンプト詳細を表示
+          item.addEventListener('click', () => showSessionDetail(s.id));
+          sessionsList.appendChild(item);
+        });
+      } catch (error) {
+        sessionsList.innerHTML = `<div class="empty-state">読み込みに失敗しました</div>`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // セッション詳細（プロンプト表示）
+    // -----------------------------------------------------------------------
+    let currentPromptText = '';
+
+    function showSessionDetail(sessionId) {
+      const session = sessionsCache.find((s) => s.id === sessionId);
+      if (!session) return;
+
+      const formData = session.form_data ? JSON.parse(session.form_data) : {};
+      const name = formData.businessName || '（手動投入）';
+      const prompt = session.completed_prompt;
+      const statusLabel = STATUS_LABELS[session.status] || session.status;
+
+      detailTitle.textContent = `${name} - ${sessionId}`;
+
+      // プロンプト表示
+      let detailHtml = '';
+      // ステータス表示
+      detailHtml += `<div style="margin-bottom:12px"><span class="status-badge status-${session.status}">${statusLabel}</span></div>`;
+      // draft_urlがあればリンク表示
+      if (session.draft_url) {
+        detailHtml += `<div style="margin-bottom:12px"><a href="${escapeHtml(session.draft_url)}" target="_blank" style="color:#00d68f;font-size:0.9rem">` +
+          `${escapeHtml(session.draft_url)}</a></div>`;
+      }
+
+      if (prompt) {
+        detailHtml += `<div class="prompt-preview">${escapeHtml(prompt)}</div>`;
+        currentPromptText = prompt;
+        copyPromptBtn.classList.remove('hidden');
+      } else {
+        detailHtml += `<div class="prompt-preview">（プロンプト未生成）</div>`;
+        currentPromptText = '';
+        copyPromptBtn.classList.add('hidden');
+      }
+
+      promptContent.innerHTML = detailHtml;
+      sessionDetail.classList.remove('hidden');
+      sessionDetail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // 閉じるボタン
+    closeDetailBtn.addEventListener('click', () => {
+      sessionDetail.classList.add('hidden');
+    });
+
+    // プロンプト投入にコピー
+    copyPromptBtn.addEventListener('click', () => {
+      if (!currentPromptText) return;
+      document.getElementById('admin-prompt').value = currentPromptText;
+      // プロンプト投入タブに切り替え
+      switchTab('generate');
+      showMessage(generateMessage, 'プロンプトをコピーしました。必要に応じて修正してください。', 'info');
+    });
+
+    refreshBtn.addEventListener('click', loadSessions);
+
+    // -----------------------------------------------------------------------
+    // HTMLエスケープ
+    // -----------------------------------------------------------------------
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

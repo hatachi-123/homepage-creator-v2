@@ -1,0 +1,19 @@
+name = "hearing-worker-v2"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+# カスタムドメインでWorkerを公開
+routes = [
+  { pattern = "hearing-api-v2.hab-tech.net", custom_domain = true }
+]
+
+[vars]
+ENVIRONMENT = "production"
+
+# D1データベース（新規作成が必要）
+# 作成コマンド: wrangler d1 create hearing-system-v2-db
+# 作成後にdatabase_idを更新すること
+[[d1_databases]]
+binding = "DB"
+database_name = "hearing-system-v2-db"
+database_id = "ここにD1データベースIDを設定"
